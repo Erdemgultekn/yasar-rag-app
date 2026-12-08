@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yaşar Yönetmelik Asistanı</title>
+<meta name="description" content="Yaşar Üniversitesi yönetmelik asistanı: staj, sınav, devam ve kredi sorularına kaynaklı cevaplar.">
+<meta name="theme-color" content="#7B5CFF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Yaşar RAG">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  html, body { margin:0; height:100%; background:#FCFBFF; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #app { position:fixed; inset:0; width:100%; height:100%; border:0; }
+  #splash { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
+            background: linear-gradient(140deg,#7B5CFF 0%,#FF4F8B 60%,#FF8C42 100%); color:white; z-index:5;
+            transition: opacity .4s ease; text-align:center; padding:24px; }
+  #splash img { width:96px; height:96px; border-radius:24px; box-shadow:0 10px 30px rgba(0,0,0,.18); }
+  #splash h1 { margin:0; font-size:1.5rem; }
+  #splash p { margin:0; opacity:.9; font-size:.95rem; max-width:320px; }
+  .spin { width:28px; height:28px; border:3px solid rgba(255,255,255,.4); border-top-color:white; border-radius:50%; animation: s 1s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  #install { position:fixed; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:6; display:none;
+             background:white; border:1px solid #E2D9FF; border-radius:18px; box-shadow:0 10px 30px rgba(27,22,56,.18);
+             padding:12px 14px; gap:12px; align-items:center; }
+  #install img { width:40px; height:40px; border-radius:10px; }
+  #install .t { flex:1; font-size:.9rem; color:#1B1638; line-height:1.3; }
+  #install .t b { display:block; }
+  #install button { border:0; border-radius:999px; padding:9px 14px; font-weight:600; font-size:.9rem; cursor:pointer; }
+  #go { background: linear-gradient(120deg,#7B5CFF,#FF4F8B); color:white; }
+  #close { background:#F1ECFF; color:#5B3FE0; }
+</style>
+</head>
+<body>
+<div id="splash">
+  <img src="icon-192.png" alt="">
+  <h1>Yaşar Yönetmelik Asistanı</h1>
+  <p>Açılıyor… Uzun süredir kimse girmediyse sunucunun uyanması yarım dakika sürebilir.</p>
+  <div class="spin"></div>
+</div>
+<iframe id="app" title="Yaşar Yönetmelik Asistanı" allow="clipboard-write"
+        src="https://yasar-rag.streamlit.app/?embed=true&embed_options=light_theme&app=1"></iframe>
+<div id="install">
+  <img src="icon-192.png" alt="">
+  <div class="t"><b>Uygulamayı telefona ekle</b><span id="hint">Ana ekrandan tek dokunuşla açılır.</span></div>
+  <button id="go">Yükle</button>
+  <button id="close" aria-label="Kapat">✕</button>
+</div>
+<script>
+  const splash = document.getElementById("splash");
+  const hide = () => { splash.style.opacity = 0; setTimeout(() => splash.remove(), 450); };
+  document.getElementById("app").addEventListener("load", () => setTimeout(hide, 1200));
+  setTimeout(hide, 20000);
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const box = document.getElementById("install"), go = document.getElementById("go"), hint = document.getElementById("hint");
+  let dismissed = false;
+  try { dismissed = localStorage.getItem("installDismissed") === "1"; } catch (e) {}
+  document.getElementById("close").onclick = () => { box.style.display = "none"; try { localStorage.setItem("installDismissed", "1"); } catch (e) {} };
+
+  let deferred = null;
+  addEventListener("beforeinstallprompt", e => {           // Android Chrome / Edge: gerçek "Yükle" penceresi
+    e.preventDefault(); deferred = e;
+    if (!standalone && !dismissed) box.style.display = "flex";
+  });
+  go.onclick = async () => {
+    if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; box.style.display = "none"; }
+  };
+  addEventListener("appinstalled", () => { box.style.display = "none"; });
+
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (ios && !standalone && !dismissed) {                  // iPhone: Safari'de Paylaş → Ana Ekrana Ekle
+    hint.textContent = "Safari'de alttaki Paylaş (□↑) düğmesine dokunup \"Ana Ekrana Ekle\"yi seçin.";
+    go.style.display = "none";
+    box.style.display = "flex";
+  }
+</script>
+</body>
+</html>
