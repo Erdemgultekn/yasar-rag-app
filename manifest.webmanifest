@@ -1,7 +1,7 @@
 {
-  "name": "Yaşar Yönetmelik Asistanı",
-  "short_name": "Yaşar RAG",
-  "description": "Yaşar Üniversitesi staj, sınav ve yönetmelik sorularına madde ve sayfa numarasıyla cevap veren asistan.",
+  "name": "Üniversite Yönetmelik Asistanı",
+  "short_name": "Yönetmelik",
+  "description": "Türkiye'deki üniversitelerin staj, sınav ve yönetmelik sorularına madde ve sayfa numarasıyla cevap veren asistan.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
